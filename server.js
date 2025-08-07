@@ -2,12 +2,12 @@ const express = require("express");
 const mongoose = require("mongoose");
 const morgan = require("morgan");
 const bodyParser = require("body-parser");
+
 const dotenv = require("dotenv");
+dotenv.config();
 
 // Auth
 const AuthRoute = require("./routes/auth");
-
-dotenv.config();
 
 const EmployeeRoute = require("./routes/employee");
 
