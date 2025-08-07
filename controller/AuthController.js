@@ -55,11 +55,19 @@ const login = (req, res, next) => {
           }
           if (result) {
             let token = jwt.sign({ name: user.name }, "very(S)ecretValue", {
-              expiresIn: "30m",
+              expiresIn: "30s",
             });
+            let refreshToken = jwt.sign(
+              { name: user.name },
+              "refreshTokenVery(S)ecretValue",
+              {
+                expiresIn: "1h",
+              }
+            );
             res.json({
               message: "Login Successfull!",
               token,
+              refreshToken,
             });
           } else {
             res.json({
@@ -76,7 +84,30 @@ const login = (req, res, next) => {
   );
 };
 
+const refreshToken = (req, res, next) => {
+  console.log(process.env.ACCESS_TOKEN_SECRET);
+  const refreshToken = req.body.refreshToken;
+  jwt.verify(refreshToken, "refreshTokenVery(S)ecretValue", (err, decode) => {
+    if (err) {
+      res.status(400).json({
+        err,
+      });
+    } else {
+      let token = jwt.sign({ name: decode.name }, "very(S)ecretValue", {
+        expiresIn: "60s",
+      });
+      let refreshToken = req.body.refreshToken;
+      res.status(200).json({
+        message: "Token refreshed successfully!",
+        token,
+        refreshToken,
+      });
+    }
+  });
+};
+
 module.exports = {
   register,
   login,
+  refreshToken,
 };
